@@ -223,7 +223,8 @@ python test_docchat.py
 
 ## Credits
 
-- Design follows [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0).
+- Design adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky,
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tokens and styles were modified for Streamlit.
 - Code follows [ponytail](https://github.com/DietrichGebert/ponytail) by DietrichGebert.
 - [Geist and Geist Mono](https://github.com/vercel/geist-font) by The Geist Project Authors, and
   [Instrument Serif](https://github.com/Instrument/instrument-serif) by The Instrument Serif Project Authors,
