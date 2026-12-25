@@ -1,0 +1,43 @@
+# Your documents and their search index: private, large, and rebuilt from the originals
+knowledge_bases/
+
+# Secrets. The API key can also be pasted in the app or set as GOOGLE_API_KEY
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+Env/
+env/
+venv/
+.venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and packaged copies
+*.log
+*.zip
+
+# Local assistant notes and generated code maps
+AGENTS.md
+graphify-out/

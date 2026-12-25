@@ -1,0 +1,93 @@
+# Two themes (Settings menu > Theme); app.py makes dark the first-visit default.
+# Type and colour follow unslop's tokens: Geist for the interface, Geist Mono for meta text,
+# Instrument Serif for the page title only, weights 400 and 500, graphite surfaces, the app icon's indigo
+# as the accent, red only for destructive actions. Fonts are bundled in static/ (SIL OFL).
+# static/app.css adds spacing, motion and the parts of the theme this file cannot express.
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"          # no Deploy button; the menu keeps Settings > Theme
+
+[server]
+enableStaticServing = true
+address = "localhost"           # no login: keep the app off the network
+
+[theme]
+font = "Geist, ui-sans-serif, system-ui, sans-serif"
+codeFont = "Geist Mono, ui-monospace, monospace"
+headingFont = "Geist, ui-sans-serif, system-ui, sans-serif"
+baseFontSize = 15
+codeFontSize = "0.75rem"
+headingFontSizes = ["2.25rem", "1.5rem", "1.25rem", "1.0625rem", "0.9375rem", "0.8125rem"]
+headingFontWeights = [400, 500, 500, 500, 500, 500]
+baseRadius = "0.625rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-Variable.woff2"
+weight = "400"
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-Variable.woff2"
+weight = "500"
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-Variable.woff2"
+weight = "600"
+[[theme.fontFaces]]
+family = "Geist Mono"
+url = "app/static/GeistMono-Variable.woff2"
+weight = "400"
+[[theme.fontFaces]]
+family = "Instrument Serif"
+url = "app/static/InstrumentSerif-Regular.woff2"
+weight = "400"
+
+[theme.dark]
+primaryColor = "#ededed"
+backgroundColor = "#141415"
+secondaryBackgroundColor = "#232326"
+textColor = "#ededed"
+borderColor = "#3a3a3e"
+linkColor = "#A5A8FB"
+codeTextColor = "#c9c9ce"
+codeBackgroundColor = "#232326"
+violetColor = "#6366F1"
+violetTextColor = "#A5A8FB"
+orangeColor = "#E0A23B"
+orangeTextColor = "#E0A23B"
+redColor = "#F2766F"
+redTextColor = "#F2766F"
+greenColor = "#4CC38A"
+greenTextColor = "#4CC38A"
+grayColor = "#a1a1a6"
+[theme.dark.sidebar]
+backgroundColor = "#0e0e0f"
+secondaryBackgroundColor = "#1f1f22"
+
+[theme.light]
+primaryColor = "#171717"
+backgroundColor = "#f4f4f5"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#171717"
+borderColor = "#cdcdd2"
+linkColor = "#4F46E5"
+codeTextColor = "#3f3f46"
+codeBackgroundColor = "#e7e7ea"
+violetColor = "#4F46E5"
+violetTextColor = "#4F46E5"
+orangeColor = "#8A5508"
+orangeTextColor = "#8A5508"
+redColor = "#C42B2B"
+redTextColor = "#C42B2B"
+greenColor = "#166534"
+greenTextColor = "#166534"
+grayColor = "#525252"
+[theme.light.sidebar]
+backgroundColor = "#ebebed"
+secondaryBackgroundColor = "#ffffff"

@@ -1,7 +1,8 @@
-streamlit
-langchain-community
-langchain-google-genai
-langchain-text-splitters
-faiss-cpu
-pypdf
-python-docx
+streamlit>=1.68
+google-genai>=1.0
+numpy>=1.26
+pypdf>=4.0
+openpyxl>=3.1
+beautifulsoup4>=4.12
+httpx>=0.27
+langchain-text-splitters>=0.3

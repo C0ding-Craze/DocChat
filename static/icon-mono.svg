@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 55 412 412" width="412" height="412">
+<!-- icon.svg as a one-colour silhouette: app.css uses it as a mask, so the theme picks the colour -->
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<rect x="65.8" y="55.5" width="380.5" height="308.6" rx="55.7" fill="#fff"/>
+<polygon points="112.2,340.9 112.2,466.2 232.8,352.5" fill="#fff"/>
+<polygon points="341.8,55.5 446.2,55.5 446.2,159.9" fill="#000"/>
+<g fill="#000">
+<rect x="116.8" y="183" width="250.6" height="34" rx="17"/>
+<rect x="116.8" y="246" width="250.6" height="34" rx="17"/>
+<rect x="116.8" y="309" width="153.1" height="34" rx="17"/>
+</g>
+</mask>
+<rect width="512" height="512" mask="url(#m)"/>
+<polygon points="341.8,55.5 341.8,159.9 446.2,159.9" opacity=".55"/>
+</svg>

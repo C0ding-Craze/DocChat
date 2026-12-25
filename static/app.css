@@ -1,0 +1,359 @@
+/* DocChat interface layer.
+   Tokens follow unslop's graphite ramp. light-dark() reads the colour-scheme Streamlit sets on
+   [data-testid="stApp"], so one set of rules serves both themes.
+   shortcut: selectors use Streamlit's data-testid names (stable across 1.5x to 1.68); if a
+   release renames one, that rule is simply skipped and the theme in config.toml still holds. */
+
+/* Tokens live on :root as well as stApp: dialogs, popovers and toasts render in a portal outside
+   stApp. app.py copies stApp's colour-scheme onto the root element, so light-dark() resolves the same there. */
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }   /* first-paint guess */
+:root, [data-testid="stApp"] {
+  --dc-bg: light-dark(#f4f4f5, #141415);
+  --dc-deep: light-dark(#ebebed, #0e0e0f);
+  --dc-card: light-dark(#ffffff, #19191b);
+  --dc-raised: light-dark(#ececef, #232326);
+  --dc-text: light-dark(#171717, #ededed);
+  --dc-text-2: light-dark(#525252, #a1a1a6);
+  --dc-muted: light-dark(#66666d, #8f8f95);
+  --dc-line: color-mix(in srgb, var(--dc-text) 12%, transparent);
+  --dc-line-strong: color-mix(in srgb, var(--dc-text) 24%, transparent);
+  /* the app icon's indigo: --dc-brand for fills, --dc-accent where it is text or a thin line */
+  --dc-brand: light-dark(#4f46e5, #6366f1);
+  --dc-accent: light-dark(#4f46e5, #a5a8fb);
+  --dc-border: light-dark(#cdcdd2, #3a3a3e);   /* same as the theme borderColor: one outline colour everywhere */
+  --dc-r-ctl: 8px;   /* buttons, inputs, selects */
+  --dc-r-box: 12px;  /* cards, expanders, menus */
+  --dc-hover: color-mix(in srgb, var(--dc-text) 9%, transparent);   /* shows on any surface, light or dark */
+  --dc-brand-soft: color-mix(in srgb, var(--dc-brand) 14%, transparent);
+  --dc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-testid="stApp"] { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ type */
+strong, b { font-weight: 500; }
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li { line-height: 22px; }
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p { font-size: 13px; line-height: 20px; color: var(--dc-muted); }
+[data-testid="stCaptionContainer"] { opacity: 1; }   /* --dc-muted is already the quiet step; fading it again fails 4.5:1 */
+[data-testid="stMainBlockContainer"] h1 {
+  font-family: "Instrument Serif", Georgia, serif !important;   /* the one display moment: page title */
+  font-weight: 400; line-height: 1.15; letter-spacing: 0; padding: 0;
+}
+h2, h3, h4, h5, h6 { letter-spacing: 0; line-height: 1.3; }
+[data-testid="stMarkdownContainer"] code,
+[data-testid="stCaptionContainer"] code {
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; line-height: 16px;
+  color: var(--dc-text-2); background: var(--dc-raised); border-radius: 4px; padding: 2px 6px;
+}
+label, [data-testid="stWidgetLabel"] p { font-size: 13px; color: var(--dc-text-2); }
+
+/* ---------------------------------------------------------------- layout */
+:root { --dc-w: 880px; }
+[data-testid="stMainBlockContainer"],
+[data-testid="stBottomBlockContainer"] { max-width: var(--dc-w); }
+[data-testid="stMainBlockContainer"] { padding: 40px 24px; }
+[data-testid="stBottomBlockContainer"] { padding-left: 24px; padding-right: 24px; }   /* line up with the page */
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stSidebarContent"] { padding-bottom: 0; }
+[data-testid="stSidebarHeader"] { position: absolute; top: 10px; right: 8px; height: auto; padding: 0; z-index: 2; }
+[data-testid="stSidebarUserContent"] { padding: 18px 0 16px; }
+
+/* ---------------------------------------------------------------- brand */
+.dc-brand { display: flex; align-items: center; gap: 10px; height: 32px; margin: 0 0 4px; }
+.dc-mark { flex: none; width: 28px; height: 28px; border-radius: 7px; display: block; }
+.dc-brand span { font: 500 17px/1 Geist, ui-sans-serif, system-ui, sans-serif; color: var(--dc-text); }
+
+/* -------------------------------------------------------------- buttons */
+button[data-testid^="stBase"] {
+  font-weight: 500;
+  transition: background-color 150ms var(--dc-ease), border-color 150ms var(--dc-ease),
+              color 150ms var(--dc-ease), transform 150ms var(--dc-ease);
+}
+button[data-testid^="stBase"]:active:not(:disabled) { transform: scale(0.98); }
+/* primary: the ink fill (light text colour on dark, dark on light) */
+[data-testid*="Button-primary"] { background-color: var(--dc-text); border-color: transparent; color: var(--dc-bg); }
+[data-testid*="Button-primary"] p,
+[data-testid*="Button-primary"] [data-testid="stIconMaterial"],
+[data-testid*="Button-primary"] span { color: var(--dc-bg) !important; }
+[data-testid*="Button-primary"]:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--dc-text) 86%, var(--dc-bg));
+}
+[data-testid*="Button-primary"]:disabled { opacity: 0.45; }
+/* secondary: transparent, with a border that stays visible on both surfaces */
+[data-testid*="Button-secondary"] {
+  background-color: transparent; border: 1px solid var(--dc-line-strong); color: var(--dc-text);
+}
+[data-testid*="Button-secondary"]:hover:not(:disabled) {
+  background-color: var(--dc-hover); border-color: var(--dc-muted);
+}
+/* tertiary: quiet text button */
+[data-testid*="Button-tertiary"] { color: var(--dc-text-2); }
+[data-testid*="Button-tertiary"]:hover:not(:disabled) {
+  background-color: var(--dc-hover); color: var(--dc-text);
+}
+button:focus-visible, [role="button"]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--dc-accent); outline-offset: 2px;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+
+/* Streamlit draws ticks and switch thumbs in a fixed colour on the primary fill, which in the
+   dark theme is off-white too, so they vanish. Give them the page colour. */
+[data-testid="stCheckbox"] label > span + div svg { color: var(--dc-bg); }
+[data-testid="stCheckbox"] label > span + div svg * { stroke: var(--dc-bg); }   /* the tick's stroke is hard-coded white */
+[data-testid="stCheckbox"] label:has(input[role="switch"]:checked) > span + div > div {
+  background-color: var(--dc-bg);
+}
+
+/* radios and checkboxes: a visible ring when empty, a page-coloured dot when selected */
+[data-testid="stRadioOption"]:has(input[type="radio"]:not(:checked)) > span + div > div:first-child,
+[data-testid="stCheckbox"] label:has(input[type="checkbox"]:not(:checked)) > span + div {
+  border-color: var(--dc-muted);
+}
+[data-testid="stRadioOption"]:has(input[type="radio"]:checked) > span + div > div:first-child > div {
+  background-color: var(--dc-bg);
+}
+
+/* ---------------------------------------------------------------- icons
+   Three sizes: 16px inline in text, 18px beside a label, 20px when the icon is the whole control or in an avatar.
+   An 8px gap before labels, and icons centred on the text. */
+[data-testid="stIconMaterial"] { font-size: 18px !important; width: 18px; height: 18px; line-height: 18px; flex: none; }
+[class*="st-key-nav_"] [data-testid="stIconMaterial"], [class*="st-key-xdoc_"] [data-testid="stIconMaterial"],
+[class*="st-key-regen"] [data-testid="stIconMaterial"], [class*="st-key-crow"] [data-testid="stPopoverButton"] [data-testid="stIconMaterial"]
+  { font-size: 20px !important; width: 20px; height: 20px; line-height: 20px; }
+[class*="st-key-crow"] button[kind="tertiary"] [data-testid="stIconMaterial"] { font-size: 16px !important; width: 16px; height: 16px; color: var(--dc-accent); }
+/* an icon written as the whole label is drawn as an inline glyph, not stIconMaterial */
+button span[role="img"][translate="no"] { font-size: 18px !important; width: 18px; height: 18px; line-height: 18px; display: inline-flex; align-items: center; justify-content: center; }
+button[class] [class*="st-key-nav_"] span[role="img"], [class*="st-key-nav_"] button span[role="img"][translate], [class*="st-key-xdoc_"] button span[role="img"][translate],
+[class*="st-key-regen"] button span[role="img"][translate], [class*="st-key-crow"] [data-testid="stPopoverButton"] span[role="img"][translate] { font-size: 20px !important; width: 20px; height: 20px; line-height: 20px; }
+button[data-testid^="stBase"] > div, [data-testid="stPopoverButton"] > div { gap: 8px; align-items: center; }
+[data-testid="stExpander"] summary { gap: 8px; align-items: center; }
+/* Delete base: icon, label and chevron all in the danger colour */
+:root, [data-testid="stApp"] { --dc-danger: light-dark(#c42b2b, #f2766f); }
+.st-key-delbase button, .st-key-delbase button * { color: var(--dc-danger) !important; }
+
+/* --------------------------------------------------------------- inputs */
+input::placeholder, textarea::placeholder {
+  color: color-mix(in srgb, currentColor 62%, transparent); opacity: 1;
+}
+[data-testid="stChatInput"] { border-radius: 12px; }
+[data-testid="stChatInput"] textarea:focus-visible { outline: none; }   /* the frame shows focus */
+[data-testid="stChatInputSubmitButton"] {
+  transition: background-color 150ms var(--dc-ease), transform 150ms var(--dc-ease);
+}
+[data-testid="stChatInputSubmitButton"]:not(:disabled) {
+  background-color: var(--dc-text); color: var(--dc-bg);
+}
+[data-testid="stChatInputSubmitButton"]:not(:disabled):hover { transform: scale(1.06); }
+[data-testid="stChatInputSubmitButton"]:not(:disabled):active { transform: scale(0.96); }
+[data-testid="stChatInputSubmitButton"]:not(:disabled) svg { color: var(--dc-bg) !important; fill: var(--dc-bg) !important; }
+[data-testid="stChatInputSubmitButton"]:disabled { background-color: var(--dc-raised); }
+[data-testid="stChatInputSubmitButton"]:disabled svg { color: var(--dc-muted) !important; fill: var(--dc-muted) !important; }
+
+/* ---------------------------------------------------------------- chat */
+[data-testid="stChatMessage"] {
+  background: transparent; padding: 12px 0; gap: 12px;
+  animation: dc-rise 320ms var(--dc-ease) backwards;
+}
+[data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarCustom"],
+[data-testid="stChatMessageAvatarAssistant"] {
+  width: 32px; height: 32px; min-width: 32px; border-radius: 9px; flex: none; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+/* both sides: a neutral tile with a black (light theme) or white (dark theme) icon */
+[data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarCustom"], [data-testid="stChatMessageAvatarAssistant"] {
+  background: var(--dc-raised) !important; border: 1px solid var(--dc-line) !important;
+}
+[data-testid="stChatMessageAvatarUser"] *, [data-testid="stChatMessageAvatarCustom"] *,
+[data-testid="stChatMessageAvatarAssistant"] * { color: var(--dc-text) !important; }
+[data-testid="stChatMessage"] [data-testid="stIconMaterial"][data-testid] { line-height: 20px; }
+[data-testid^="stChatMessageAvatar"] [data-testid="stIconMaterial"] { font-size: 20px !important; width: 20px; height: 20px; }
+[data-testid="stChatMessageContent"] { min-width: 0; }
+/* the user's messages sit on the right as a bubble; answers stay on the left */
+[class*="st-key-me_"] [data-testid="stChatMessage"] { flex-direction: row-reverse; }
+[class*="st-key-me_"] [data-testid="stChatMessageContent"] {
+  flex: 0 1 auto; width: fit-content; max-width: 80%; margin: 0 0 0 auto !important;
+  padding: 8px 14px; border-radius: 14px; background: var(--dc-raised);
+}
+
+/* ------------------------------------------------ expanders and cards */
+[data-testid="stExpander"] details {
+  border: 1px solid var(--dc-border); border-radius: var(--dc-r-box); background: transparent;
+}
+[data-testid="stExpander"] summary { padding: 10px 14px; border-radius: 12px;
+  transition: background-color 150ms var(--dc-ease); }
+[data-testid="stExpander"] summary:hover { background: var(--dc-raised); }
+[data-testid="stExpander"] details[open] > :not(summary) { animation: dc-fade 240ms var(--dc-ease) backwards; }
+[data-testid="stAlert"] { border-radius: 10px; }
+
+/* ------------------------------------------------------------ sidebar */
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] { gap: 4px; align-items: center; }
+.dc-label { font-size: 13px; line-height: 20px; color: var(--dc-text-2); margin: 0 0 2px; padding: 0 8px; }
+/* the sidebar fills the window: brand, new chat and base on top, history in the middle,
+   Library and Settings pinned to the bottom */
+[data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { height: calc(100dvh - 34px); }   /* 34px = the padding above and below */
+[data-testid="stSidebarUserContent"] [data-testid="stLayoutWrapper"]:has(> .st-key-hist) { flex: 1 1 0; min-height: 80px; }
+[data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] > :has(.st-key-sb_bottom),
+.st-key-sb_bottom { margin-top: auto; }
+.st-key-hist, .st-key-hist [data-testid="stVerticalBlock"] { gap: 2px; }
+.st-key-hist .dc-label { margin-top: 10px; }
+[class*="st-key-crow"] { padding: 0 4px 0 8px; min-height: 0; }
+[class*="st-key-crow"] [data-testid="stElementContainer"], [class*="st-key-crow"] [data-testid="stColumn"] { min-height: 0; }
+[class*="st-key-crow"] button[kind="tertiary"] { min-height: 36px; }
+[class*="st-key-crow"] [data-testid="stHorizontalBlock"] { gap: 0; }
+[class*="st-key-crow"] [data-testid="stPopoverButton"] { padding: 0; width: 28px; min-width: 28px; min-height: 28px; justify-content: center; border-color: transparent; background: transparent; }
+[class*="st-key-crow"] [data-testid="stPopoverButton"]:hover { background: var(--dc-hover); }
+[class*="st-key-crow"] button[kind="tertiary"] { padding-left: 0; }
+
+.st-key-hist { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.st-key-sb_bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--dc-line); }
+[class*="st-key-crow"] { border-radius: 8px; transition: background-color 150ms var(--dc-ease); }
+[class*="st-key-crow"]:hover { background: var(--dc-hover); }
+[class*="st-key-crowon_"] { background: var(--dc-brand-soft); }
+.st-key-hist [data-testid="stCaptionContainer"] { padding: 0 8px; }
+[class*="st-key-crow"] button { justify-content: flex-start; text-align: left; }
+[class*="st-key-crow"] button p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+[class*="st-key-crowon_"] button p { font-weight: 500; color: var(--dc-text); }
+/* the row's menu shows on hover or focus; touch screens have no hover, so it stays visible there */
+[class*="st-key-crow"] [data-testid="stPopover"] { opacity: 0; transition: opacity 150ms var(--dc-ease); }
+[class*="st-key-crow"]:hover [data-testid="stPopover"], [class*="st-key-crow"]:focus-within [data-testid="stPopover"],
+[class*="st-key-crowon_"] [data-testid="stPopover"] { opacity: 1; }
+@media (hover: none) { [class*="st-key-crow"] [data-testid="stPopover"] { opacity: 1; } }
+[class*="st-key-nav_"] button { min-width: 40px; width: 40px; height: 40px; padding: 0; justify-content: center; }
+[class*="st-key-nav_"] button[data-testid*="secondary"] { background: var(--dc-brand-soft); border-color: transparent; color: var(--dc-accent); }
+
+/* ------------------------------------------------------------- library */
+.dc-doc { min-width: 0; padding: 6px 8px; border-radius: 8px; line-height: 20px; transition: background-color 150ms var(--dc-ease); }
+.dc-doc, .dc-doc b { font-variant-numeric: normal; }
+.dc-doc b { display: block; font-weight: 500; font-size: 14px; color: var(--dc-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-doc small { display: block; font: 400 12px/16px "Geist Mono", ui-monospace, monospace;
+  color: var(--dc-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-doc:hover { background: var(--dc-hover); }
+.dc-doc { animation: dc-fade 260ms var(--dc-ease) backwards; }   /* a document added just now fades in */
+.st-key-doclist { background: var(--dc-card); }
+[class*="st-key-xdoc_"] button { min-width: 36px; width: 36px; height: 36px; padding: 0; justify-content: center; }
+[class*="st-key-xdoc_"] button:hover { color: var(--dc-danger); }
+.st-key-delbase button, .st-key-delbase button * { color: var(--dc-danger) !important; }
+[data-testid="stPopover"] button[aria-label] { gap: 0; }
+[class*="st-key-w_"] { margin-bottom: 4px; }
+
+/* -------------------------------------------------------- onboarding */
+.dc-lead { font-size: 17px; line-height: 26px; color: var(--dc-text-2); max-width: 36rem; margin: 0 0 8px; }
+.dc-step-n { font: 400 12px/16px "Geist Mono", ui-monospace, monospace; color: var(--dc-muted); }
+.dc-step-t { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--dc-text); margin: 4px 0 0; }
+.dc-step-t.done { color: var(--dc-text-2); }
+/* cards share one height; buttons line up along the bottom */
+[class*="st-key-step"] > :has(button) { margin-top: auto; }
+[class*="st-key-step"] [data-testid="stCaptionContainer"] p { color: var(--dc-text-2); }
+.dc-cite { color: var(--dc-accent); font-feature-settings: "tnum"; }
+
+/* --------------------------------------------------------------- motion */
+@keyframes dc-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dc-fade { from { opacity: 0; } to { opacity: 1; } }
+/* one entrance on load: the page header and the first blocks rise in a short stagger */
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(-n+6) {
+  animation: dc-rise 400ms var(--dc-ease) backwards;
+}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(2) { animation-delay: 50ms; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(3) { animation-delay: 100ms; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(4) { animation-delay: 150ms; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(5) { animation-delay: 200ms; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(6) { animation-delay: 250ms; }
+
+/* sidebar: the first blocks rise in a short stagger when the app opens */
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] > *:nth-child(-n+6) {
+  animation: dc-rise 360ms var(--dc-ease) backwards;
+}
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] > *:nth-child(2) { animation-delay: 40ms; }
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] > *:nth-child(3) { animation-delay: 80ms; }
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] > *:nth-child(4) { animation-delay: 120ms; }
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] > *:nth-child(5) { animation-delay: 160ms; }
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] > *:nth-child(6) { animation-delay: 200ms; }
+.dc-doc { animation: dc-fade 260ms var(--dc-ease) backwards; }   /* a document added just now fades in */
+
+/* lift: suggested questions and the onboarding cards */
+[data-testid="stMainBlockContainer"] [data-testid*="Button-secondary"]:hover:not(:disabled) { transform: translateY(-1px); }
+[data-testid="stMainBlockContainer"] [data-testid*="Button-secondary"]:active:not(:disabled) { transform: scale(0.98); }
+
+/* Reduced motion removes movement, not feedback: fades and colour changes stay, because with
+   the OS "show animations" switch off (common on Windows) a blanket rule hid every effect. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes dc-rise { from { opacity: 0; } to { opacity: 1; } }
+  button[data-testid^="stBase"]:active:not(:disabled),
+  [data-testid="stMainBlockContainer"] [data-testid*="Button-secondary"]:hover:not(:disabled),
+  [data-testid="stChatInputSubmitButton"]:not(:disabled):hover { transform: none !important; }
+}
+
+[data-testid="stMainBlockContainer"] h1 + div, [data-testid="stMainBlockContainer"] h1 { margin-bottom: 8px; }
+
+/* send button: ink fill once there is text; a visible muted chip while empty */
+[data-testid="stChatInputSubmitButton"] { background: var(--dc-raised); color: var(--dc-text-2); border-radius: 8px; transition: background-color 150ms var(--dc-ease), color 150ms var(--dc-ease); }
+[data-testid="stChatInputSubmitButton"]:not(:disabled) { background: var(--dc-text); color: var(--dc-bg); }
+[data-testid="stChatInputSubmitButton"]:not(:disabled):hover { background: color-mix(in srgb, var(--dc-text) 86%, var(--dc-bg)); }
+[data-testid="stChatInputSubmitButton"]:disabled { opacity: 1; }
+/* the row carries the hover tint; the title button inside it must not stack a second one */
+[class*="st-key-crow"] button[kind="tertiary"]:hover:not(:disabled) { background: transparent !important; }
+
+/* arriving from "Set Gemini key": the key card is first on the page and rings once so it is obvious */
+@keyframes dc-ring { 0% { box-shadow: 0 0 0 0 var(--dc-brand-soft); } 40% { box-shadow: 0 0 0 6px var(--dc-brand-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.st-key-gemini_card_focus { border-color: var(--dc-accent) !important; animation: dc-ring 1.6s var(--dc-ease) 2; }
+
+/* ----------------------------------------------- one scale for icons and corners */
+[data-testid="stCaptionContainer"] span[role="img"], [data-testid="stMarkdownContainer"] span[role="img"]:not(button *) { font-size: 16px !important; width: 16px; height: 16px; line-height: 16px; vertical-align: -3px !important; }
+[data-testid="stTooltipIcon"] svg { width: 16px; height: 16px; }
+[data-baseweb="select"] svg, [data-testid="stPopoverButton"] svg { width: 18px; height: 18px; }
+[data-testid="stMainMenuButton"] svg, [data-testid="stChatInputSubmitButton"] svg, [data-testid="stBaseButton-headerNoPadding"] svg { width: 20px; height: 20px; }
+[data-testid^="stBase"]:is(button), [data-testid="stPopoverButton"], [data-testid="stDownloadButton"] button,
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div, [data-testid="stTextInput"] > div > div { border-radius: var(--dc-r-ctl); }
+[data-testid="stPopoverBody"], [data-testid="stVerticalBlockBorderWrapper"]:has(> div[style*="border"]) { border-radius: var(--dc-r-box); }
+[data-testid="stSelectbox"] svg, [data-testid="stSelectbox"] button svg { width: 18px !important; height: 18px !important; }
+[data-testid="stChatInput"], [data-testid="stChatInput"] > div { border-radius: var(--dc-r-box); }
+
+/* ------------------------------------------------------------ alignment */
+[data-testid="stHeaderActionElements"] { display: none; }   /* the copy-link icon beside headings */
+[data-testid="stElementContainer"]:first-child [data-testid="stHeading"] h3 { padding-top: 0; }   /* even space above a card title */
+[class*="st-key-gemini_card"] { margin-top: 8px; }
+/* help icons sit next to their label, not at the far edge */
+[data-testid="stWidgetLabel"] > div:has([data-testid="stTooltipIcon"]) { flex: 0 0 auto; margin-left: 6px; }
+/* chat titles start at the left, level with the "Chats" label */
+[class*="st-key-crow"] button[kind="tertiary"] > div { justify-content: flex-start; width: 100%; min-width: 0; }
+[class*="st-key-crow"] button[kind="tertiary"] > div > span { min-width: 0; }
+/* Library, Settings, Export: equal squares, first glyph level with the divider */
+.st-key-sb_bottom [data-testid="stHorizontalBlock"] { margin-left: -10px; }
+.st-key-sb_bottom [data-testid="stColumn"] { flex: 0 0 40px !important; min-width: 40px; }
+/* document list: a named column each; switches and delete buttons centred under their names */
+.st-key-doclist .dc-label { padding: 0 8px; }
+.st-key-doclist .dc-label.dc-center { padding: 0; text-align: center; }
+[class*="st-key-use_"], [class*="st-key-xdoc_"] { width: 100% !important; align-items: center; }
+[class*="st-key-use_"] *:has(input), [class*="st-key-use_"] [data-testid="stCheckbox"] { margin-inline: auto; width: fit-content; }
+[class*="st-key-xdoc_"] * { margin-inline: auto; }
+
+/* the assistant wears the app icon's shape in the text colour: black on light, white on dark */
+[data-testid="stChatMessage"]:has([aria-label$="from assistant"]) [data-testid="stChatMessageAvatarCustom"] > * { display: none; }
+[data-testid="stChatMessage"]:has([aria-label$="from assistant"]) [data-testid="stChatMessageAvatarCustom"]::before {
+  content: ""; width: 20px; height: 20px; background: var(--dc-text);
+  -webkit-mask: url("app/static/icon-mono.svg") center / contain no-repeat;
+  mask: url("app/static/icon-mono.svg") center / contain no-repeat;
+}
+/* Geist's capitals sit high in their line, so a box-centred icon reads about 1px low */
+button [data-testid="stIconMaterial"], summary [data-testid="stIconMaterial"] { position: relative; top: -1px; }
+[data-testid="stSidebar"] button [data-testid="stIconMaterial"] { top: 0; }   /* its text already sits lower */
+[class*="st-key-crow"] button[kind="tertiary"] [data-testid="stIconMaterial"] { top: -1px; }
+/* suggested questions read as a list: icon and text start at the left edge */
+[class*="st-key-sug_"] button { justify-content: flex-start; text-align: left; }
+[class*="st-key-sug_"] button > div { justify-content: flex-start; width: 100%; min-width: 0; }
+[class*="st-key-sug_"] button > div > span { min-width: 0; }
+
+/* ------------------------------------------------------------- skeletons */
+.dc-skel { display: flex; flex-direction: column; gap: 10px; padding: 6px 0; }
+.dc-skel i {
+  height: 12px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--dc-line) 35%, var(--dc-line-strong) 50%, var(--dc-line) 65%) 0 0 / 300% 100%;
+  animation: dc-shimmer 1.4s linear infinite;
+}
+.dc-skel i:nth-child(2) { width: 92%; }
+.dc-skel i:nth-child(3) { width: 64%; }
+.dc-skel-field i { height: 40px; border-radius: var(--dc-r-ctl); }
+@keyframes dc-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .dc-skel i { animation: none; } }

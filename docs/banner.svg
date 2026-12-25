@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+<defs><radialGradient id="g" cx="50%" cy="30%" r="60%"><stop offset="0" stop-color="#6366F1" stop-opacity=".38"/><stop offset="1" stop-color="#6366F1" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="420" rx="24" fill="#141415"/><rect width="1200" height="420" rx="24" fill="url(#g)"/>
+<svg x="536" y="52" width="128" height="128" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="116" fill="#4F46E5"/>
+<rect x="65.8" y="55.5" width="380.5" height="308.6" rx="55.7" fill="#FFFFFF"/>
+<polygon points="112.2,340.9 112.2,466.2 232.8,352.5" fill="#FFFFFF"/>
+<polygon points="341.8,55.5 446.2,55.5 446.2,159.9" fill="#4F46E5"/>
+<polygon points="341.8,55.5 341.8,159.9 446.2,159.9" fill="#C3C8FA"/>
+<rect x="116.8" y="185.4" width="250.6" height="30.2" rx="15.1" fill="#4F46E5"/>
+<rect x="116.8" y="248.1" width="250.6" height="30.2" rx="15.1" fill="#4F46E5"/>
+<rect x="116.8" y="310.7" width="153.1" height="30.2" rx="15.1" fill="#4F46E5"/>
+</svg>
+<g text-anchor="middle" font-family="Geist, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="600" y="270" font-size="68" font-weight="600" fill="#EDEDED">DocChat</text>
+<text x="600" y="322" font-size="27" fill="#C3C8FA">Ask your documents. Check every answer.</text>
+<text x="600" y="372" font-size="18" fill="#A1A1A6">Runs on your computer · Powered by Google Gemini</text></g></svg>
